@@ -162,12 +162,14 @@ HANDLERS.listUsers = function () {
   var names = {};
   companies.forEach(function (c) { names[c.id] = c.name; });
   var access = loadAccess_();
+  var demo = isDemoMode_();
   return {
     companies: companies.filter(function (c) { return c.enabled; }).map(function (c) { return { id: c.id, name: c.name }; }),
     users: loadUsers_().map(function (u) {
       var groupRole = u.role === '管理者' ? '管理者' : '成員';
       return {
         username: u.username, name: u.name, groupRole: groupRole, enabled: u.enabled, createdAt: u.createdAt, lastLogin: u.lastLogin,
+        trial: demo && u.username.toLowerCase() === DEMO_TRIAL.username,
         access: groupRole === '管理者' ? [] : access.filter(function (a) { return a.username.toLowerCase() === u.username.toLowerCase(); })
           .map(function (a) { return { companyId: a.companyId, companyName: names[a.companyId] || a.companyId, role: a.role }; })
       };
@@ -205,6 +207,7 @@ HANDLERS.saveUser = function (p, s) {
     } else {
       var u = findUser_(username);
       if (!u) throw new Error('帳號不存在');
+      guardTrialUser_(u.username, '修改（改名、停用、調整身分都不行）');
       username = u.username;
       var admins = loadUsers_().filter(function (x) { return x.enabled && x.role === '管理者'; });
       var losingAdmin = u.role === '管理者' && (groupRole !== '管理者' || p.enabled === false);

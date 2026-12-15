@@ -188,6 +188,20 @@
       start();
     }, function (e) { busy(false); btn.disabled = false; $('#loginMsg').textContent = e.message; });
   });
+  // 公版展示環境：登入頁顯示試用帳號與「一鍵填入並登入」（正式環境伺服器不會給帳密，這一段不會顯示）
+  (function () {
+    var box = $('#login');
+    var tu = box.getAttribute('data-trial-user') || '', tp = box.getAttribute('data-trial-pass') || '';
+    if (!tu || !tp) return;
+    $('#trialUser').textContent = tu;
+    $('#trialPass').textContent = tp;
+    $('#trialBox').hidden = false;
+    $('#trialBtn').addEventListener('click', function () {
+      $('#loginUser').value = tu;
+      $('#loginPass').value = tp;
+      $('#loginBtn').click();
+    });
+  })();
   $('#logoutBtn').addEventListener('click', function () {
     var t = S.token;
     showLogin('已登出');
@@ -1495,7 +1509,7 @@
           '<div class="card"><div class="table-wrap"><table><thead><tr><th>帳號</th><th>姓名</th><th>公司權限</th><th>狀態</th><th>最後登入</th><th></th></tr></thead><tbody>' +
           d.users.map(function (u) {
             return '<tr><td class="code">' + esc(u.username) + '</td><td>' + esc(u.name) + '</td><td class="small">' + accessText(u) + '</td><td>' + (u.enabled ? '<span class="badge open">啟用</span>' : '<span class="badge lock">停用</span>') + '</td><td class="small muted">' + esc(u.lastLogin) + '</td>' +
-              '<td class="actions"><button class="btn small" type="button" data-edit="' + esc(u.username) + '">編輯</button> <button class="btn small" type="button" data-reset="' + esc(u.username) + '">重設密碼</button></td></tr>';
+              '<td class="actions">' + (u.trial ? '<span class="small muted">試用帳號（不能修改）</span>' : '<button class="btn small" type="button" data-edit="' + esc(u.username) + '">編輯</button> <button class="btn small" type="button" data-reset="' + esc(u.username) + '">重設密碼</button>') + '</td></tr>';
           }).join('') + '</tbody></table></div></div>';
         $all('[data-edit]', el).forEach(function (b) { b.onclick = function () { userForm(d.users.filter(function (u) { return u.username === b.getAttribute('data-edit'); })[0]); }; });
         $all('[data-reset]', el).forEach(function (b) {
