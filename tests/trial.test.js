@@ -61,7 +61,7 @@ test('正式環境（預設）：不是示範模式，補建函式拒絕、不�
 test('setup 與一般操作都不會建立試用帳號或打開示範模式', () => {
   const { app } = setupApp();
   app.setup();
-  assert.deepEqual(app.loadUsers_().map((u) => u.username), ['admin']);
+  assert.equal(app.loadUsers_().map((u) => u.username).join(','), 'admin');
   assert.equal(app.__props.DEMO_MODE, undefined);
   assert.equal(app.__props.DEMO_HUB_ID, undefined);
 });
