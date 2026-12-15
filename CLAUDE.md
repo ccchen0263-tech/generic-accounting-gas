@@ -10,7 +10,8 @@
 - 依公司區分的狀態（例如傳票流水號 `SEQ_C01_202601`）一定要帶公司代碼。`src/` 由 clasp 推送，`dist/` 是手動貼上版（`node tools/build-dist.js` 產生，src 改完要重建並一起提交）。
 - `10_Core.js` 只做純計算，不呼叫任何 Google 服務，方便在 Node 測試。試算表讀寫只寫在 `20_Store.js`。
 - 前端只呼叫 `api(token, action, payload)`；新增功能 = 在 `HANDLERS` 加一個動作 + 在 `PERMISSIONS` 設定角色。權限一律在伺服器檢查。
-- 名稱結尾沒有底線的全域函式，網頁訪客都能用 `google.script.run` 呼叫。目前只允許 `doGet`、`include`、`api`、`login`、`logout`；選單與編輯器用的管理函式（`setup`、`resetAdminPassword`、`writeReportsThisMonth`）第一行必須呼叫 `requireEditor_()`。其他函式一律以 `_` 結尾。
+- 名稱結尾沒有底線的全域函式，網頁訪客都能用 `google.script.run` 呼叫。目前只允許 `doGet`、`include`、`api`、`login`、`logout`；選單與編輯器用的管理函式（`setup`、`resetAdminPassword`、`writeReportsThisMonth`、`setupDemoTrialUser`）第一行必須呼叫 `requireEditor_()`。其他函式一律以 `_` 結尾。
+- 試用帳號（`src/55_Demo.js`）只屬於公版展示環境：建立與保護都要先過 `isDemoMode_()`（指令碼屬性 `DEMO_MODE`＝是，且 `DEMO_HUB_ID`＝這份主檔）。客戶環境不可加 `DEMO_MODE`；固定密碼只能出現在 `55_Demo.js` 與 README。
 
 ## 帳務規則（不可違反）
 

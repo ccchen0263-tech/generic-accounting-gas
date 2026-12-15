@@ -70,6 +70,31 @@ async function idle(page) {
     }
   }
 
+  // 公版試用帳號：登入頁顯示帳密，按「一鍵填入並登入」直接以管理者進入；帳號管理頁不能編輯試用帳號
+  for (const size of SIZES) {
+    const tp = await browser.newPage({ viewport: { width: size.width, height: size.height } });
+    const terrs = [];
+    tp.on('pageerror', (e) => terrs.push(e.message));
+    await tp.goto(url);
+    await tp.waitForSelector('#trialBox:not([hidden])');
+    const shown = (await tp.textContent('#trialUser')) + '/' + (await tp.textContent('#trialPass'));
+    if (!/^\S+\/\S+$/.test(shown)) problems.push('登入頁沒有顯示試用帳號密碼');
+    const lw = await tp.evaluate(() => document.documentElement.scrollWidth);
+    if (lw > size.width) problems.push(`登入頁（${size.name}）超出畫面寬度 ${lw}`);
+    await tp.screenshot({ path: path.join(shots, `${size.name}-login-trial.png`) });
+    await tp.click('#trialBtn');
+    await tp.waitForSelector('#app:not([hidden])');
+    await idle(tp);
+    if ((await tp.textContent('#whoName')).indexOf('試用帳號') < 0) problems.push('一鍵登入後不是試用帳號');
+    if (size.width < 900) { await tp.click('#menuBtn'); await tp.waitForTimeout(250); }
+    await tp.click('#nav a[data-page="users"]');
+    await idle(tp);
+    const rowText = await tp.$$eval('#pageBody tbody tr', (trs) => trs.map((tr) => tr.textContent).filter((t) => t.indexOf('試用帳號（不能修改）') >= 0).length);
+    if (rowText !== 1) problems.push('帳號管理頁沒有把試用帳號標成不能修改');
+    if (terrs.length) problems.push('試用帳號流程 JS 錯誤：' + terrs.join('；'));
+    await tp.close();
+  }
+
   // 互動流程：管理者用畫面新增一張傳票、開啟損益表比較
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errs = [];

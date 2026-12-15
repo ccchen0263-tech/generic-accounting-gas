@@ -5,6 +5,10 @@
 function doGet() {
   var t = HtmlService.createTemplateFromFile('Index');
   t.appName = appName_();
+  // 公版展示環境才有值；客戶的正式環境一律是空字串，登入頁不顯示任何帳號密碼
+  var trial = trialForLogin_();
+  t.trialUser = trial ? trial.username : '';
+  t.trialPass = trial ? trial.password : '';
   return t.evaluate()
     .setTitle(t.appName)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
@@ -628,6 +632,7 @@ HANDLERS.saveSettings = function (p, s) {
 HANDLERS.resetPassword = function (p, s) {
   var u = findUser_(p.username);
   if (!u) throw new Error('帳號不存在');
+  guardTrialUser_(u.username, '重設密碼');
   var pw = randomPassword_();
   setPassword_(u, pw);
   log_(s.username, '重設密碼', u.username);
@@ -635,6 +640,7 @@ HANDLERS.resetPassword = function (p, s) {
 };
 
 HANDLERS.changePassword = function (p, s) {
+  guardTrialUser_(s.username, '變更密碼');
   var u = findUser_(s.username);
   if (!u || hashPassword_(u.salt, String(p.oldPassword || '')) !== u.hash) throw new Error('目前密碼不正確');
   var err = validatePasswordStrength_(p.newPassword);

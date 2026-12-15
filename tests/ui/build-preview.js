@@ -27,6 +27,9 @@ const afterServer = `
   setPassword_(findUser_('admin'), 'Admin1234');
   createUser_('acct', '王會計', '成員'); setPassword_(findUser_('acct'), 'Acct12345');
   createUser_('helper', '小幫手', '成員'); setPassword_(findUser_('helper'), 'Help12345');
+  // 預覽頁當作公版展示環境：開示範模式並建立試用帳號（登入頁會出現「一鍵填入並登入」）
+  PropertiesService.getScriptProperties().setProperty(DEMO_MODE_PROP, '是');
+  setupDemoTrialUser();
   var s = { username: 'admin', name: '管理者', role: '管理者' };
   CTX.company = loadCompanies_()[0];
   HANDLERS.saveSettings({ companyName: '公版餐飲有限公司', taxId: '53212539', industries: ['餐飲'], vatType: '一般稅額', fyStartMonth: 1, openingDate: '2026-01-01' }, s);
@@ -93,7 +96,10 @@ window.google = { script: { run: (function () {
 })() } };
 `;
 
-let html = read('Index.html').split('<?= appName ?>').join('公版會計系統');
+// 試用帳號的帳密只定義在 src/55_Demo.js，這裡讀出來帶進登入頁（等同 doGet 在示範模式做的事）
+const trial = require('../load').loadApp().DEMO_TRIAL;
+let html = read('Index.html').split('<?= appName ?>').join('公版會計系統')
+  .split('<?= trialUser ?>').join(trial.username).split('<?= trialPass ?>').join(trial.password);
 html = html.replace("<?!= include('Css'); ?>", read('Css.html'));
 html = html.replace("<?!= include('Js'); ?>",
   '<script>' + fakes + '</script>\n<script>' + seed + '</script>\n<script>' + serverJs + '</script>\n<script>' + afterServer + '</script>\n' + read('Js.html'));

@@ -352,7 +352,8 @@ test('手動貼上版 dist/Code.gs 可獨立載入並完成初始設定與登入
   const pw = /臨時密碼：(\S+)/.exec(env.__logs.join('\n'))[1];
   assert.equal(ctx.login('admin', pw).ok, true);
   const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'Index.html'), 'utf8');
-  assert.ok(!html.split('<?= appName ?>').join('').includes('<?'), 'Index.html 只能留系統名稱樣板變數');
+  const rest = ['appName', 'trialUser', 'trialPass'].reduce((s, v) => s.split('<?= ' + v + ' ?>').join(''), html);
+  assert.ok(!rest.includes('<?'), 'Index.html 只能留系統名稱與試用帳號樣板變數');
   assert.ok(html.includes('google.script.run'));
 });
 
